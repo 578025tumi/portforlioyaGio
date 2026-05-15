@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Premium Auto Auctions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+
+  <!--
+    ╔══════════════════════════════════════════════════════════════════════════╗
+    ║  DEPLOYMENT CONFIGURATION                                              ║
+    ║  These are safe placeholder defaults (committed to Git).               ║
+    ║  For real credentials, copy config.local.example.js → config.local.js  ║
+    ║  and fill in your keys. config.local.js is gitignored.                 ║
+    ║  Merchant: Giovanni David Knight                                       ║
+    ║  Supported: Paystack (Online), EFT, Crypto, PayPal                     ║
+    ╚══════════════════════════════════════════════════════════════════════════╝
+  -->
+  <script>
+    window.PAA_CONFIG = {
+      // ── Merchant Info ──────────────────────────────────────
+      merchant: {
+        name: 'Giovanni David Knight',
+        businessName: 'Premium Auto Auctions',
+        email: 'giovanni@premiumautoauctions.com',
+        phone: '+27 82 000 0000'
+      },
+
+      // ── Paystack (Online Card Payments) ────────────────────
+      // Get keys from: https://dashboard.paystack.com/#/settings/developer
+      paystackPublicKey: '',       // e.g. 'pk_live_xxxxxxxxxxxxx'
+      paystackDemoMode: true,      // true = demo checkout, false = real Paystack
+
+      // ── EFT Bank Transfer ──────────────────────────────────
+      eft: {
+        enabled: true,
+        bankName: 'First National Bank',
+        accountName: 'Giovanni David Knight',
+        accountNumber: '62847362501',
+        branchCode: '250655',
+        accountType: 'Current',
+        referencePrefix: 'PAA'
+      },
+
+      // ── Cryptocurrency ─────────────────────────────────────
+      crypto: {
+        enabled: true,
+        wallets: {
+          BTC:   { address: 'bc1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', network: 'Bitcoin',  label: 'Bitcoin (BTC)' },
+          ETH:   { address: '0xXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', network: 'ERC-20',   label: 'Ethereum (ETH)' },
+          USDT:  { address: 'TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', network: 'TRC-20',   label: 'Tether (USDT)' }
+        },
+        // Approximate conversion rates (ZAR per coin) — update or fetch live
+        rates: {
+          BTC: 1850000,
+          ETH: 62000,
+          USDT: 18.50
+        }
+      },
+
+      // ── PayPal ─────────────────────────────────────────────
+      paypal: {
+        enabled: true,
+        clientId: '',              // e.g. 'AeXx...' from PayPal Developer Dashboard
+        sandboxMode: true          // true = sandbox, false = production
+      }
+    };
+  </script>
+
+  <!-- Local secret config (gitignored, not committed) -->
+  <script src="config.local.js" onerror="/* optional */"></script>
+
+  <script>
+    // Deep-merge helper: overlays config.local.js values onto defaults
+    function _paaDeepMerge(target, source) {
+      for (const key of Object.keys(source)) {
+        if (
+          source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) &&
+          target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])
+        ) {
+          _paaDeepMerge(target[key], source[key]);
+        } else {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    // Apply local overrides if config.local.js was loaded
+    if (window.PAA_CONFIG_OVERRIDE) {
+      _paaDeepMerge(window.PAA_CONFIG, window.PAA_CONFIG_OVERRIDE);
+      console.log('[PAA] Local config overrides applied');
+    }
+  </script>
+</head>
+<body class="bg-[#05070a] text-slate-100 min-h-screen">
+  <!-- Navigation (Hidden on Auth Page) -->
+  <nav id="mainNav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#0a0d14]/80 backdrop-blur-lg border-t border-white/5 md:top-0 md:bottom-auto hidden">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex items-center justify-between h-16">
+        <div class="hidden md:flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <svg class="w-5 h-5 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <span class="font-bold text-white tracking-tight">Premium Auto Auctions</span>
+        </div>
+
+        <div class="flex-1 md:flex-none flex items-center justify-around md:justify-end md:gap-8">
+          <button onclick="App.navigate('dashboard')" class="nav-link flex flex-col md:flex-row items-center gap-1 text-slate-400 hover:text-white transition py-2 px-1" data-path="dashboard">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Dashboard</span>
+          </button>
+          <button onclick="App.navigate('auctions')" class="nav-link flex flex-col md:flex-row items-center gap-1 text-slate-400 hover:text-white transition py-2 px-1" data-path="auctions">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Rooms</span>
+          </button>
+          <button onclick="App.navigate('vehicles')" class="nav-link flex flex-col md:flex-row items-center gap-1 text-slate-400 hover:text-white transition py-2 px-1" data-path="vehicles">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1m-4 0h1m-5-1v2m15-2v2"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">My Cars</span>
+          </button>
+          <button onclick="App.navigate('invoices')" class="nav-link flex flex-col md:flex-row items-center gap-1 text-slate-400 hover:text-white transition py-2 px-1" data-path="invoices">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Invoices</span>
+          </button>
+          <button onclick="App.navigate('transactions')" class="nav-link flex flex-col md:flex-row items-center gap-1 text-slate-400 hover:text-white transition py-2 px-1" data-path="transactions">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Activity</span>
+          </button>
+          <button id="adminNavBtn" onclick="App.navigate('admin')" class="nav-link hidden flex-col md:flex-row items-center gap-1 text-amber-400 hover:text-amber-300 transition py-2 px-1" data-path="admin">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Admin</span>
+          </button>
+          <button onclick="App.logout()" class="flex flex-col md:flex-row items-center gap-1 text-red-400/70 hover:text-red-400 transition py-2 px-1">
+            <svg class="w-6 h-6 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span class="text-[10px] md:text-sm font-medium">Exit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main id="appContent" class="max-w-5xl mx-auto px-4 pt-4 pb-24 md:pt-24 md:pb-8">
+    <!-- Content injected here by JS -->
+    <div class="flex items-center justify-center min-h-[60vh]">
+      <div class="w-12 h-12 border-4 border-amber-500/20 border-t-amber-500 rounded-full animate-spin"></div>
+    </div>
+  </main>
+
+  <!-- Scripts (order matters: dependencies first) -->
+  <script src="i18n.js"></script>
+  <script src="storage.js"></script>
+  <script src="auth.js"></script>
+  <script src="auction.js"></script>
+  <script src="vehicles.js"></script>
+  <script src="invoices.js"></script>
+  <script src="payments.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

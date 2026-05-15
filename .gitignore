@@ -1,0 +1,33 @@
+# ── Secrets & Local Config ──────────────────────
+# Real payment credentials go here (never committed)
+config.local.js
+
+# ── OS Files ────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / IDE ────────────────────────────────
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Node (if you ever add build tools) ──────────
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.production
+
+# ── Logs ────────────────────────────────────────
+*.log
+npm-debug.log*
+
+# ── Misc ────────────────────────────────────────
+*.tmp
+*.bak
+.cache/
